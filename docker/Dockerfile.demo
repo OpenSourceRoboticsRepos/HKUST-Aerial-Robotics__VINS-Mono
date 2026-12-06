@@ -1,0 +1,25 @@
+# VINS-Mono online temporal calibration demo (Qin & Shen, "Online Temporal Calibration for Monocular
+# Visual-Inertial Systems", IROS 2018) - headless, CPU-only, ROS 1 Kinetic.
+# Layered on the image built from the UNMODIFIED upstream docker/Dockerfile (ros:kinetic-perception,
+# Ceres 1.12.0, catkin build of the whole workspace in /root/catkin_ws).
+#
+# Build (from the repo root; cap the upstream build to 3 CPUs on a shared host - its "make -j$(USE_PROC)"
+# expands to an unlimited "make -j" and catkin build uses all cores):
+#   DOCKER_BUILDKIT=0 docker build --cpuset-cpus 0-2 -t osrr/hkust-aerial-robotics__vins-mono:upstream -f docker/Dockerfile .
+#   docker build --progress=plain -t osrr/hkust-aerial-robotics__vins-mono:td -f docker/Dockerfile.demo .
+# Data: EuRoC sequences in ASL format (GT) and as rosbags with the official topics:
+#   docker/demo/fetch_euroc.sh /path/to/data V1_01_easy MH_05_difficult   (-> /path/to/data/EuRoC/<SEQ>/mav0/...)
+#   (bags are created on first run as /data/bags/<SEQ>.bag if not present; then /data must be writable)
+# Run (offsets added to the IMU timestamps as in the paper; estimate_td on vs off; 3 runs in parallel):
+#   docker run --rm --name osrr_vinsmono_td -e ROS_DOMAIN_ID=225 -e ROS_MASTER_URI=http://localhost:11525 \
+#       -v /path/to/data:/data:ro -v /path/to/out:/out -e OUT=/out osrr/hkust-aerial-robotics__vins-mono:td
+#   env: OFFSETS="0 5 15 30" MODES="on off" PAR=3 RATE=1.0; args: sequences (default V1_01_easy MH_05_difficult)
+# Prints a table (injected offset, estimated td, ATE with/without calibration) and "[demo] RESULT: PASS|FAIL".
+FROM osrr/hkust-aerial-robotics__vins-mono:upstream
+
+COPY docker/demo/ /opt/demo/
+RUN chmod +x /opt/demo/*.sh /opt/demo/*.py
+
+ENV ROS_MASTER_URI=http://localhost:11525
+ENTRYPOINT ["/opt/demo/run_demo.sh"]
+CMD []
