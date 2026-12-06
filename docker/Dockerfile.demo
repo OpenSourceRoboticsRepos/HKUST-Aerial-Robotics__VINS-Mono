@@ -1,0 +1,25 @@
+# VINS-Mono pose graph demo (Qin, Li, Shen, "Relocalization, Global Optimization and Map Merging for
+# Monocular Visual-Inertial SLAM", ICRA 2018) - headless, CPU-only, ROS 1 Kinetic.
+# Layered on the image built from the UNMODIFIED upstream docker/Dockerfile (ros:kinetic-perception,
+# Ceres 1.12.0, catkin build of the whole workspace in /root/catkin_ws).
+#
+# Build (from the repo root; cap the upstream build to 3 CPUs on a shared host - its "make -j$(USE_PROC)"
+# expands to an unlimited "make -j" and catkin build uses all cores):
+#   DOCKER_BUILDKIT=0 docker build --cpuset-cpus 0-2 -t osrr/hkust-aerial-robotics__vins-mono:upstream -f docker/Dockerfile .
+#   docker build --progress=plain -t osrr/hkust-aerial-robotics__vins-mono:demo -f docker/Dockerfile.demo .
+# Data: EuRoC V1_01_easy + V1_02_medium in ASL format (GT) and as rosbags with the official topics:
+#   docker/demo/fetch_euroc.sh /path/to/data V1_01_easy V1_02_medium   (-> /path/to/data/EuRoC/<SEQ>/mav0/...)
+#   (bags are created on first run from the ASL folders as /data/bags/<SEQ>.bag if not present)
+# Run (session "merge": V1_01 -> save map -> V1_02 merged; session "reuse": load map, relocalize V1_02):
+#   docker run --rm --name osrr_vinsmono -e ROS_DOMAIN_ID=190 -e ROS_MASTER_URI=http://localhost:11490 \
+#       -v /path/to/data:/data -v /path/to/out:/out -e OUT=/out osrr/hkust-aerial-robotics__vins-mono:demo
+# Prints ATE tables (VIO-only vs loop closure vs merged/reused map), loop counts and "[demo] RESULT: PASS|FAIL".
+FROM osrr/hkust-aerial-robotics__vins-mono:upstream
+
+COPY docker/demo/ /opt/demo/
+RUN chmod +x /opt/demo/*.sh /opt/demo/*.py && python -c "import numpy, cv2, rosbag" 2>/dev/null \
+    || (. /opt/ros/kinetic/setup.sh && python -c "import numpy, cv2, rosbag")
+
+ENV ROS_MASTER_URI=http://localhost:11490
+ENTRYPOINT ["/opt/demo/run_demo.sh"]
+CMD []
