@@ -54,3 +54,10 @@ roslaunch vins_estimator euroc.launch ; rosbag play MH_01_easy.bag
   Collection), `asl_to_bag.py` converts ASL to rosbag (`/cam0/image_raw`, `/imu0`).
 - Run: `docker run --rm --name osrr_vinsmono -e ROS_DOMAIN_ID=190 -e ROS_MASTER_URI=http://localhost:11490
   -v <data>:/data:ro -v <out>:/out -e OUT=/out osrr/hkust-aerial-robotics__vins-mono:demo`
+
+<!-- osrr-prebuilt-image -->
+- Prebuilt image (instead of building): the fork's GitHub Actions workflow (`.github/workflows/osrr-docker.yml`)
+  builds this Dockerfile on every push to `osrr-replication` and publishes it as a public package (linux/amd64):
+  `docker pull ghcr.io/opensourceroboticsrepos/hkust-aerial-robotics__vins-mono:demo`
+  `docker tag ghcr.io/opensourceroboticsrepos/hkust-aerial-robotics__vins-mono:demo osrr/hkust-aerial-robotics__vins-mono:demo`
+  then use the same `docker run` command as above. The demo itself still runs locally (data/GPU as noted above).
