@@ -96,7 +96,8 @@ The V1_01 results match the paper almost exactly. On MH_05 the td estimates matc
 ## How to reproduce
 
 ```bash
-cd /data/ecervera/OSRR/IROS/2018/repos/HKUST-Aerial-Robotics__VINS-Mono
+git clone -b osrr-replication-iros2018 https://github.com/OpenSourceRoboticsRepos/HKUST-Aerial-Robotics__VINS-Mono.git
+cd HKUST-Aerial-Robotics__VINS-Mono
 DOCKER_BUILDKIT=0 docker build --cpuset-cpus 0-2 -t osrr/hkust-aerial-robotics__vins-mono:upstream -f docker/Dockerfile .   # if not present
 docker build --progress=plain -t osrr/hkust-aerial-robotics__vins-mono:td -f docker/Dockerfile.demo .
 docker/demo/fetch_euroc.sh /path/to/data V1_01_easy MH_05_difficult   # ASL + GT; bags created on first run if /data writable
