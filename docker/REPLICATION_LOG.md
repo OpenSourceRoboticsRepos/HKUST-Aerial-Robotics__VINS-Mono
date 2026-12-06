@@ -85,7 +85,8 @@ The first run gave nearly identical numbers (loop V1_01 0.048 m, merged joint 0.
 ## How to reproduce
 
 ```bash
-cd /data/ecervera/OSRR/ICRA/2018/repos/HKUST-Aerial-Robotics__VINS-Mono
+git clone -b osrr-replication https://github.com/OpenSourceRoboticsRepos/HKUST-Aerial-Robotics__VINS-Mono.git
+cd HKUST-Aerial-Robotics__VINS-Mono
 DOCKER_BUILDKIT=0 docker build --cpuset-cpus 0-2 -t osrr/hkust-aerial-robotics__vins-mono:upstream -f docker/Dockerfile .
 docker build --progress=plain -t osrr/hkust-aerial-robotics__vins-mono:demo -f docker/Dockerfile.demo .
 docker/demo/fetch_euroc.sh /path/to/data V1_01_easy V1_02_medium    # ASL data + GT (bags made on first run if /data writable)
