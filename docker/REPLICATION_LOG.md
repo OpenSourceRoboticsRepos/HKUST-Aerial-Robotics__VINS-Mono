@@ -10,17 +10,17 @@ ros: ROS 1 Kinetic
 upstream_docker: Dockerfile works (docker/Dockerfile, ros:kinetic-perception + Ceres 1.12.0; image osrr/hkust-aerial-robotics__vins-mono:upstream reused from the ICRA 2018 replication of the same commit, built there with --cpuset-cpus 0-2)
 replication_files: CLAUDE.md, docker/Dockerfile.demo, docker/demo/run_demo.sh, docker/demo/imu_shift_bag.py, docker/demo/eval_td.py, docker/demo/vins_headless.launch, docker/demo/fetch_euroc.sh, docker/demo/remote_zip.py, docker/demo/asl_to_bag.py
 base_image: ros:kinetic-perception (upstream image osrr/hkust-aerial-robotics__vins-mono:upstream)
-gpu_required: no
+gpu_required: "no"
 data: downloaded EuRoC V1_01_easy + MH_05_difficult (ASL zips range-extracted from ETH Research Collection, converted to rosbags; reused from the msckf_vio replication scratch); IMU-only shifted bags generated (75 MB)
-demo: EuRoC V1_01_easy and MH_05_difficult with 0/5/15/30 ms added to IMU timestamps (paper protocol), VIO with estimate_td on vs off: estimated td vs injected offset, ATE on vs off
+demo: "EuRoC V1_01_easy and MH_05_difficult with 0/5/15/30 ms added to IMU timestamps (paper protocol), VIO with estimate_td on vs off: estimated td vs injected offset, ATE on vs off"
 run_command: docker build --progress=plain -t osrr/hkust-aerial-robotics__vins-mono:td -f docker/Dockerfile.demo . && docker run --rm --name osrr_vinsmono_td -e ROS_DOMAIN_ID=225 -e ROS_MASTER_URI=http://localhost:11525 -v <data>:/data:ro -v <out>:/out -e OUT=/out osrr/hkust-aerial-robotics__vins-mono:td
 result: success
-result_detail: estimated td 5.16/15.16/30.19 ms (V1_01) and 5.07/15.07/30.07 ms (MH_05) for injected 5/15/30 ms (paper: 5.16/15.16/30.21 and 5.10/15.30/30.08); ATE with calibration constant 0.088-0.089 m (V1_01, paper 0.088-0.089) and 0.325 m (MH_05, paper 0.303-0.326) vs without calibration 0.100/0.194/0.308 m and 0.332/0.520/0.982 m; RESULT: PASS (16 runs, repeated subset identical)
+result_detail: "estimated td 5.16/15.16/30.19 ms (V1_01) and 5.07/15.07/30.07 ms (MH_05) for injected 5/15/30 ms (paper: 5.16/15.16/30.21 and 5.10/15.30/30.08); ATE with calibration constant 0.088-0.089 m (V1_01, paper 0.088-0.089) and 0.325 m (MH_05, paper 0.303-0.326) vs without calibration 0.100/0.194/0.308 m and 0.332/0.520/0.982 m; RESULT: PASS (16 runs, repeated subset identical)"
 fixes: none to upstream; IMU offset injected via separate IMU-only bag on /imu0_shift (keeps record times, played with original camera topic); config rewritten by sed (output path, loop_closure 0, estimate_td, imu_topic); td-log parser made robust to interleaved node stdout
 image_size: 2.89 GB
 build_minutes: 1 (demo layer; upstream image reused, ~6 min originally)
 work_minutes: 50
-date: 2026-12-06
+date: "2026-12-06"
 ---
 
 ## Summary
